@@ -30,13 +30,13 @@
         ResultSet r;
 
         // KPIs
-        r = con.prepareStatement("SELECT COALESCE(SUM(total_amount),0) FROM orders").executeQuery();
+        r = con.prepareStatement("SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE COALESCE(status,'') <> 'cancelled'").executeQuery();
         if (r.next()) totalRevenue = r.getDouble(1);
 
-        r = con.prepareStatement("SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE MONTH(order_date)=MONTH(NOW()) AND YEAR(order_date)=YEAR(NOW())").executeQuery();
+        r = con.prepareStatement("SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE COALESCE(status,'') <> 'cancelled' AND MONTH(order_date)=MONTH(NOW()) AND YEAR(order_date)=YEAR(NOW())").executeQuery();
         if (r.next()) monthRevenue = r.getDouble(1);
 
-        r = con.prepareStatement("SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE DATE(order_date)=CURDATE()").executeQuery();
+        r = con.prepareStatement("SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE COALESCE(status,'') <> 'cancelled' AND DATE(order_date)=CURDATE()").executeQuery();
         if (r.next()) todayRevenue = r.getDouble(1);
 
         r = con.prepareStatement("SELECT COUNT(*) FROM orders").executeQuery();
@@ -67,7 +67,7 @@
         // Daily revenue — last 14 days
         r = con.prepareStatement(
             "SELECT DATE(order_date) AS d, COALESCE(SUM(total_amount),0) AS rev " +
-            "FROM orders WHERE order_date >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) " +
+            "FROM orders WHERE COALESCE(status,'') <> 'cancelled' AND order_date >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) " +
             "GROUP BY DATE(order_date) ORDER BY d").executeQuery();
         while (r.next()) { dayLabels.add(r.getString("d")); dayRevenues.add(r.getDouble("rev")); }
 
@@ -75,7 +75,7 @@
         r = con.prepareStatement(
             "SELECT DATE_FORMAT(order_date,'%b %Y') AS mo, YEAR(order_date) AS yr, " +
             "MONTH(order_date) AS mn, COALESCE(SUM(total_amount),0) AS rev " +
-            "FROM orders WHERE order_date >= DATE_SUB(NOW(), INTERVAL 6 MONTH) " +
+            "FROM orders WHERE COALESCE(status,'') <> 'cancelled' AND order_date >= DATE_SUB(NOW(), INTERVAL 6 MONTH) " +
             "GROUP BY yr,mn ORDER BY yr,mn").executeQuery();
         while (r.next()) { monthLabels.add(r.getString("mo")); monthRevs.add(r.getDouble("rev")); }
 
@@ -83,6 +83,7 @@
         r = con.prepareStatement(
             "SELECT p.product_name, SUM(oi.quantity) AS qty, SUM(oi.quantity*oi.price) AS rev " +
             "FROM order_items oi JOIN products p ON oi.product_id=p.product_id " +
+            "JOIN orders o ON o.order_id=oi.order_id WHERE COALESCE(o.status,'') <> 'cancelled' " +
             "GROUP BY p.product_id ORDER BY qty DESC LIMIT 5").executeQuery();
         while (r.next()) topProducts.add(new String[]{
             r.getString("product_name"), String.valueOf(r.getInt("qty")),
@@ -92,6 +93,7 @@
         r = con.prepareStatement(
             "SELECT u.name, COUNT(o.order_id) AS cnt, COALESCE(SUM(o.total_amount),0) AS spent " +
             "FROM orders o JOIN users u ON o.buyer_id=u.user_id " +
+            "WHERE COALESCE(o.status,'') <> 'cancelled' " +
             "GROUP BY o.buyer_id ORDER BY spent DESC LIMIT 5").executeQuery();
         while (r.next()) topBuyers.add(new String[]{
             r.getString("name"), String.valueOf(r.getInt("cnt")),
@@ -103,6 +105,7 @@
             "COALESCE(SUM(oi.quantity*oi.price),0) AS earned " +
             "FROM products p JOIN users u ON p.farmer_id=u.user_id " +
             "LEFT JOIN order_items oi ON oi.product_id=p.product_id " +
+            "AND oi.order_id IN (SELECT order_id FROM orders WHERE COALESCE(status,'') <> 'cancelled') " +
             "GROUP BY p.farmer_id ORDER BY earned DESC LIMIT 5").executeQuery();
         while (r.next()) topFarmers.add(new String[]{
             r.getString("name"), String.valueOf(r.getInt("prods")),
