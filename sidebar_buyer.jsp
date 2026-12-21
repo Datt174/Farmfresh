@@ -79,6 +79,8 @@
         <div class="user-role-b">Buyer</div>
       </div>
     </div>
-    <a href="logout" class="logout-link2"><i class="bi bi-box-arrow-left"></i> Sign Out</a>
+    <form method="post" action="logout" style="margin:0">
+      <button type="submit" class="logout-link2" style="border:0;width:100%;background:none;text-align:left"><i class="bi bi-box-arrow-left"></i> Sign Out</button>
+    </form>
   </div>
 </aside>

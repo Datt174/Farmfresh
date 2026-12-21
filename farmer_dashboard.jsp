@@ -36,7 +36,7 @@
             "WHERE p.farmer_id=? GROUP BY p.product_name ORDER BY cnt DESC LIMIT 1");
         ps.setInt(1, farmerUser.getUserId()); rs = ps.executeQuery();
         if (rs.next()) topProduct = rs.getString("product_name");
-    } catch (Exception e) { e.printStackTrace(); }
+    } catch (Exception e) { /* Farmer dashboard data unavailable. */ }
 %>
 <!DOCTYPE html>
 <html lang="en">

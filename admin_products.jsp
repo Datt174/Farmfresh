@@ -63,10 +63,13 @@
           <td><span class="stock-pill <%= sc %>"><%= stock %></span></td>
           <td style="color:#8a8a9a">#<%= rs.getInt("farmer_id") %></td>
           <td>
-            <button class="btn-del"
-              onclick="if(confirm('Delete this product?')) location.href='deleteProductAdmin?id=<%= rs.getInt("product_id") %>'">
-              <i class="bi bi-trash"></i> Delete
-            </button>
+            <form method="post" action="deleteProduct" style="display:inline"
+                  onsubmit="return confirm('Delete this product?')">
+              <input type="hidden" name="id" value="<%= rs.getInt("product_id") %>">
+              <button type="submit" class="btn-del">
+                <i class="bi bi-trash"></i> Delete
+              </button>
+            </form>
           </td>
         </tr>
       <% } if (!any) { %><tr><td colspan="7"><div class="empty-state">No products found.</div></td></tr><% } }

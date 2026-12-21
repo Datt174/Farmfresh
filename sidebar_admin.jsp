@@ -66,6 +66,8 @@
         <div class="admin-role">Administrator</div>
       </div>
     </div>
-    <a href="logout" class="logout-a"><i class="bi bi-box-arrow-left"></i> Sign Out</a>
+    <form method="post" action="logout" style="margin:0">
+      <button type="submit" class="logout-a" style="border:0;width:100%;background:none;text-align:left"><i class="bi bi-box-arrow-left"></i> Sign Out</button>
+    </form>
   </div>
 </aside>

@@ -2,6 +2,7 @@ package com.farmfresh.dao;
 
 import com.farmfresh.model.User;
 import com.farmfresh.util.DBConnection;
+import com.farmfresh.util.PasswordUtil;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -12,10 +13,7 @@ import java.util.logging.Logger;
 /**
  * Data Access Object for {@link User} entities.
  *
- * Security note: passwords should be stored as BCrypt hashes.
- * For a student project this DAO matches plain-text passwords;
- * replace with a proper hashing library (e.g. jBCrypt) before
- * deploying to production.
+ * Passwords are stored with salted PBKDF2 hashes.
  */
 public class UserDAO {
 
@@ -38,7 +36,7 @@ public class UserDAO {
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, user.getName());
             ps.setString(2, user.getEmail());
-            ps.setString(3, user.getPassword()); // hash before storing in production
+            ps.setString(3, PasswordUtil.hash(user.getPassword()));
             ps.setString(4, user.getPhone());
             ps.setString(5, user.getRole());
             return ps.executeUpdate() > 0;
@@ -55,12 +53,20 @@ public class UserDAO {
      * {@code null} if none found.
      */
     public User loginUser(String email, String password) {
-        String sql = "SELECT * FROM users WHERE email = ? AND password = ?";
+        String sql = "SELECT * FROM users WHERE email = ?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, email);
-            ps.setString(2, password); // compare hashes in production
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
+                    String storedPassword = rs.getString("password");
+                    if (!PasswordUtil.verify(password, storedPassword)) {
+                        return null;
+                    }
+
+                    if (!PasswordUtil.isHashed(storedPassword)) {
+                        migratePassword(rs.getInt("user_id"), password);
+                    }
+
                     return mapRow(rs);
                 }
             }
@@ -127,5 +133,16 @@ public class UserDAO {
         u.setPhone(rs.getString("phone"));
         u.setRole(rs.getString("role"));
         return u;
+    }
+
+    private void migratePassword(int userId, String password) {
+        String sql = "UPDATE users SET password = ? WHERE user_id = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, PasswordUtil.hash(password));
+            ps.setInt(2, userId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            LOGGER.log(Level.WARNING, "Failed to migrate password hash for user id: " + userId, e);
+        }
     }
 }

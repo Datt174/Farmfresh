@@ -12,7 +12,7 @@ public class User implements Serializable {
     private int    userId;
     private String name;
     private String email;
-    private String password;   // stored as a hash – never plain text in production
+    private String password;
     private String phone;
     private String role;       // "admin" | "farmer" | "buyer"
 

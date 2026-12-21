@@ -28,7 +28,7 @@
 
         ps = con.prepareStatement("SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE COALESCE(status,'') <> 'cancelled'"); rs = ps.executeQuery();
         if (rs.next()) totalRevenue = rs.getDouble(1);
-    } catch (Exception e) { e.printStackTrace(); }
+    } catch (Exception e) { /* Dashboard metrics unavailable. */ }
 %>
 <!DOCTYPE html>
 <html lang="en">

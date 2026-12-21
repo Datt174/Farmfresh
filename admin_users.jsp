@@ -62,10 +62,13 @@
           <td><span class="<%= roleClass %>"><%= role %></span></td>
           <td>
             <% if (!adminUser.getEmail().equals(rs.getString("email"))) { %>
-            <button class="btn-del"
-              onclick="if(confirm('Delete user <%= rs.getString("name") %>?')) location.href='deleteUser?id=<%= rs.getInt("user_id") %>'">
-              <i class="bi bi-trash"></i> Delete
-            </button>
+            <form method="post" action="deleteUser" style="display:inline"
+                  onsubmit="return confirm('Delete user <%= rs.getString("name").replace("'", "\\'") %>?');">
+              <input type="hidden" name="id" value="<%= rs.getInt("user_id") %>">
+              <button type="submit" class="btn-del">
+                <i class="bi bi-trash"></i> Delete
+              </button>
+            </form>
             <% } else { %><span style="color:#8a8a9a;font-size:.78rem">You</span><% } %>
           </td>
         </tr>

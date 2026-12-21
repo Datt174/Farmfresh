@@ -29,7 +29,7 @@
             "WHERE o.buyer_id=? ORDER BY o.order_id DESC LIMIT 1");
         ps.setInt(1, buyerUser.getUserId()); rs = ps.executeQuery();
         if (rs.next()) lastProduct = rs.getString(1);
-    } catch (Exception e) { e.printStackTrace(); }
+    } catch (Exception e) { /* Buyer dashboard data unavailable. */ }
 %>
 <!DOCTYPE html>
 <html lang="en">

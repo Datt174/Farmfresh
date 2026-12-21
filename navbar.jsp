@@ -37,7 +37,9 @@
       <% if (navUser != null) { %>
       <div class="d-flex align-items-center ms-lg-3 gap-2 mt-2 mt-lg-0">
         <span class="text-white-50 small">👤 <%= navUser.getName() %></span>
-        <a href="logout" class="btn btn-light btn-sm text-danger fw-medium">Logout</a>
+        <form method="post" action="logout" class="d-inline">
+          <button type="submit" class="btn btn-light btn-sm text-danger fw-medium">Logout</button>
+        </form>
       </div>
       <% } %>
     </div>

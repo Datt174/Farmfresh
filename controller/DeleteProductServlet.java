@@ -14,13 +14,13 @@ import java.io.IOException;
 public class DeleteProductServlet extends HttpServlet {
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
         HttpSession session = request.getSession(false);
         User user = (session != null) ? (User) session.getAttribute("user") : null;
 
-        if (user == null) {
+        if (user == null || (!user.hasRole("farmer") && !user.hasRole("admin"))) {
             response.sendRedirect("login.jsp");
             return;
         }

@@ -15,16 +15,17 @@ public class DBConnection {
     private static final Logger LOGGER = Logger.getLogger(DBConnection.class.getName());
 
     // ── Configuration ─────────────────────────────────────────────────────────
-    private static final String DB_URL =
-            "jdbc:mysql://localhost:3306/farmfresh_db"
-            + "?useSSL=false"
-            + "&allowPublicKeyRetrieval=true"
-            + "&serverTimezone=UTC"
-            + "&characterEncoding=UTF-8";
+    private static final String DB_URL = System.getenv("DB_URL") != null
+            ? System.getenv("DB_URL")
+            : "jdbc:mysql://localhost:3306/farmfresh_db"
+              + "?useSSL=true"
+              + "&requireSSL=true"
+              + "&allowPublicKeyRetrieval=false"
+              + "&serverTimezone=UTC"
+              + "&characterEncoding=UTF-8";
 
     // Credentials come from the environment. Never commit passwords.
-    private static final String DB_USER = System.getenv("DB_USER") != null
-            ? System.getenv("DB_USER") : "root";
+    private static final String DB_USER = System.getenv("DB_USER");
     private static final String DB_PASS = System.getenv("DB_PASS");
     // ──────────────────────────────────────────────────────────────────────────
 
@@ -42,6 +43,10 @@ public class DBConnection {
             if (connection == null || connection.isClosed()) {
                 if (DB_PASS == null) {
                     LOGGER.severe("DB_PASS environment variable is not set.");
+                    return null;
+                }
+                if (DB_USER == null) {
+                    LOGGER.severe("DB_USER environment variable is not set.");
                     return null;
                 }
                 Class.forName("com.mysql.cj.jdbc.Driver");

@@ -5,6 +5,7 @@
 package com.farmfresh.controller;
 
 import com.farmfresh.util.DBConnection;
+import com.farmfresh.model.User;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import jakarta.servlet.annotation.WebServlet;
@@ -16,28 +17,39 @@ import java.sql.PreparedStatement;
 @WebServlet("/deleteUser")
 public class DeleteUserServlet extends HttpServlet {
 
-@Override
-protected void doGet(HttpServletRequest request, HttpServletResponse response)
-throws ServletException, IOException {
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
 
-try{
+        HttpSession session = request.getSession(false);
+        User admin = (session != null) ? (User) session.getAttribute("user") : null;
+        if (admin == null || !admin.hasRole("admin")) {
+            response.sendRedirect("login.jsp");
+            return;
+        }
 
-int id = Integer.parseInt(request.getParameter("id"));
+        String idParam = request.getParameter("id");
+        if (idParam == null) {
+            response.sendRedirect("admin_users.jsp?error=invalid");
+            return;
+        }
 
-Connection con = DBConnection.getConnection();
+        try (Connection con = DBConnection.getConnection()) {
+            int id = Integer.parseInt(idParam);
+            if (id == admin.getUserId()) {
+                response.sendRedirect("admin_users.jsp?error=self");
+                return;
+            }
 
-PreparedStatement ps =
-con.prepareStatement("DELETE FROM users WHERE id=?");
-
-ps.setInt(1, id);
-
-ps.executeUpdate();
-
-response.sendRedirect("admin_users.jsp");
-
-}catch(Exception e){
-e.printStackTrace();
-}
-
-}
+            try (PreparedStatement ps = con.prepareStatement("DELETE FROM users WHERE user_id=?")) {
+                ps.setInt(1, id);
+                ps.executeUpdate();
+            }
+            response.sendRedirect("admin_users.jsp?deleted=true");
+        } catch (NumberFormatException e) {
+            response.sendRedirect("admin_users.jsp?error=invalid");
+        } catch (Exception e) {
+            response.sendRedirect("admin_users.jsp?error=failed");
+        }
+    }
 }

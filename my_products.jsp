@@ -85,8 +85,11 @@
           <td><span class="stock-badge <%= stockClass %>"><%= p.getStock() %> units</span></td>
           <td class="d-flex gap-2">
             <a href="edit_product.jsp?id=<%= p.getProductId() %>" class="btn-edit"><i class="bi bi-pencil-square"></i> Edit</a>
-            <a href="deleteProduct?id=<%= p.getProductId() %>" class="btn-del"
-               onclick="return confirm('Delete <%= p.getProductName() %>?')"><i class="bi bi-trash"></i> Delete</a>
+            <form method="post" action="deleteProduct" style="display:inline"
+                  onsubmit="return confirm('Delete <%= p.getProductName().replace("'", "\\'") %>?')">
+              <input type="hidden" name="id" value="<%= p.getProductId() %>">
+              <button type="submit" class="btn-del"><i class="bi bi-trash"></i> Delete</button>
+            </form>
           </td>
         </tr>
       <% } } %>

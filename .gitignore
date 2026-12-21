@@ -1,0 +1,14 @@
+.env
+.env.*
+*.log
+*.class
+build/
+dist/
+nbproject/private/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.sql~

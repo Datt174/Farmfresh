@@ -51,7 +51,7 @@ public class RegisterServlet extends HttpServlet {
         User user = new User();
         user.setName(name.trim());
         user.setEmail(email.trim().toLowerCase());
-        user.setPassword(password); // hash with BCrypt in production
+        user.setPassword(password);
         user.setPhone(phone != null ? phone.trim() : "");
         user.setRole(role);
 
