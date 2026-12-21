@@ -8,10 +8,39 @@
 
     String idParam = request.getParameter("id");
     if (idParam == null) {
-        response.sendRedirect(user.getRole().equals("buyer") ? "buyer_orders.jsp" : "farmer_orders.jsp");
+        response.sendRedirect(user.hasRole("admin") ? "admin_orders.jsp"
+                : user.hasRole("farmer") ? "farmer_orders.jsp" : "buyer_orders.jsp");
         return;
     }
-    int orderId = Integer.parseInt(idParam);
+    String ordersPage = user.hasRole("admin") ? "admin_orders.jsp"
+            : user.hasRole("farmer") ? "farmer_orders.jsp" : "buyer_orders.jsp";
+    int orderId;
+    try {
+        orderId = Integer.parseInt(idParam);
+    } catch (NumberFormatException e) {
+        response.sendRedirect(ordersPage);
+        return;
+    }
+
+    // ── Access check: admin, the buyer, or a farmer with a product in the order ──
+    boolean allowed = user.hasRole("admin");
+    if (!allowed) {
+        String accessSql = user.hasRole("farmer")
+            ? "SELECT 1 FROM order_items oi JOIN products p ON oi.product_id = p.product_id " +
+              "WHERE oi.order_id = ? AND p.farmer_id = ?"
+            : "SELECT 1 FROM orders WHERE order_id = ? AND buyer_id = ?";
+        try (PreparedStatement aps = DBConnection.getConnection().prepareStatement(accessSql)) {
+            aps.setInt(1, orderId);
+            aps.setInt(2, user.getUserId());
+            try (ResultSet ars = aps.executeQuery()) { allowed = ars.next(); }
+        } catch (Exception e) {
+            application.log("Order access check failed", e);
+        }
+    }
+    if (!allowed) {
+        response.sendRedirect(ordersPage);
+        return;
+    }
 
     // ── Load all order data ───────────────────────────────────────────────
     String orderStatus = "placed", orderDate = "—", totalAmount = "0", buyerName = "—";
