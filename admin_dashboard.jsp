@@ -26,11 +26,10 @@
         ps = con.prepareStatement("SELECT COUNT(*) FROM orders"); rs = ps.executeQuery();
         if (rs.next()) totalOrders = rs.getInt(1);
 
-        ps = con.prepareStatement("SELECT COALESCE(SUM(total_price),0) FROM orders"); rs = ps.executeQuery();
+        ps = con.prepareStatement("SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE COALESCE(status,'') <> 'cancelled'"); rs = ps.executeQuery();
         if (rs.next()) totalRevenue = rs.getDouble(1);
     } catch (Exception e) { e.printStackTrace(); }
 %>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
