@@ -122,8 +122,8 @@
               </form>
               <a href="track_order.jsp?id=<%= oid %>" class="btn-track"><i class="bi bi-geo-alt"></i></a>
               <button class="btn-cancel"
-                onclick="if(confirm('Delete order #<%= oid %>?')) location.href='cancelOrder?id=<%= oid %>'">
-                <i class="bi bi-trash"></i>
+                onclick="if(confirm('Cancel order #<%= oid %>?')) location.href='cancelOrder?id=<%= oid %>'">
+                <i class="bi bi-x-circle"></i>
               </button>
             </div>
           </td>
