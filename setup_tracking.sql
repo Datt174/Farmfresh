@@ -10,11 +10,14 @@ CREATE TABLE IF NOT EXISTS order_tracking (
     FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE
 );
 
--- Seed initial 'placed' events for all existing orders
-INSERT IGNORE INTO order_tracking (order_id, status, changed_at, note)
-SELECT order_id, 'placed', order_date, 'Order placed by buyer'
-FROM orders
-WHERE order_date IS NOT NULL;
+-- Seed a 'placed' event for existing orders that don't have one (safe to re-run)
+INSERT INTO order_tracking (order_id, status, changed_at, note)
+SELECT o.order_id, 'placed', o.order_date, 'Order placed by buyer'
+FROM orders o
+WHERE o.order_date IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM order_tracking t
+      WHERE t.order_id = o.order_id AND t.status = 'placed'
+  );
 
--- Index for fast lookup
-CREATE INDEX IF NOT EXISTS idx_tracking_order ON order_tracking(order_id);
+-- No separate index needed: MySQL (InnoDB) indexes the foreign key column order_id.
