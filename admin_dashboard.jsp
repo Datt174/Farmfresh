@@ -30,6 +30,7 @@
         if (rs.next()) totalRevenue = rs.getDouble(1);
     } catch (Exception e) { e.printStackTrace(); }
 %>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
