@@ -8,8 +8,7 @@ import java.util.logging.Logger;
 
 /**
  * Singleton database connection utility.
- * IMPORTANT: Replace DB_USER and DB_PASS with your actual credentials,
- * or better yet, load them from environment variables / JNDI.
+ * The password is read from the DB_PASS environment variable (DB_USER defaults to root).
  */
 public class DBConnection {
 
@@ -23,12 +22,10 @@ public class DBConnection {
             + "&serverTimezone=UTC"
             + "&characterEncoding=UTF-8";
 
-    // TODO: Move credentials to environment variables or a properties file.
-    // Never hard-code passwords in production code.
+    // Credentials come from the environment. Never commit passwords.
     private static final String DB_USER = System.getenv("DB_USER") != null
             ? System.getenv("DB_USER") : "root";
-    private static final String DB_PASS = System.getenv("DB_PASS") != null
-            ? System.getenv("DB_PASS") : "Datt@174";
+    private static final String DB_PASS = System.getenv("DB_PASS");
     // ──────────────────────────────────────────────────────────────────────────
 
     private static Connection connection;
@@ -43,6 +40,10 @@ public class DBConnection {
     public static synchronized Connection getConnection() {
         try {
             if (connection == null || connection.isClosed()) {
+                if (DB_PASS == null) {
+                    LOGGER.severe("DB_PASS environment variable is not set.");
+                    return null;
+                }
                 Class.forName("com.mysql.cj.jdbc.Driver");
                 connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
                 LOGGER.info("Database connection established successfully.");
