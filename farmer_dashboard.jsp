@@ -26,7 +26,7 @@
         if (rs.next()) totalOrders = rs.getInt(1);
 
         ps = con.prepareStatement(
-            "SELECT COALESCE(SUM(o.total_amount),0) FROM orders o JOIN order_items oi ON oi.order_id=o.order_id JOIN products p ON oi.product_id=p.product_id WHERE p.farmer_id=?");
+            "SELECT COALESCE(SUM(o.total_amount),0) FROM orders o JOIN order_items oi ON oi.order_id=o.order_id JOIN products p ON oi.product_id=p.product_id WHERE p.farmer_id=? AND COALESCE(o.status,'') <> 'cancelled'");
         ps.setInt(1, farmerUser.getUserId()); rs = ps.executeQuery();
         if (rs.next()) totalEarnings = rs.getDouble(1);
 
