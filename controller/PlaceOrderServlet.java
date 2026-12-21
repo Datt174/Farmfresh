@@ -93,6 +93,15 @@ public class PlaceOrderServlet extends HttpServlet {
                 if (keys.next()) orderId = keys.getInt(1);
             }
 
+            // Log the initial tracking event (best-effort)
+            try (PreparedStatement ps = con.prepareStatement(
+                    "INSERT INTO order_tracking (order_id, status, note) VALUES (?, 'placed', 'Order placed by buyer')")) {
+                ps.setInt(1, orderId);
+                ps.executeUpdate();
+            } catch (SQLException logEx) {
+                LOGGER.log(Level.WARNING, "Could not log to order_tracking: " + logEx.getMessage());
+            }
+
             // ── Step 4: Insert one order_items row per product ─────────────
             try (PreparedStatement ps = con.prepareStatement(
                     "INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)")) {
