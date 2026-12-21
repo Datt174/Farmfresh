@@ -40,9 +40,20 @@ public class CancelOrderServlet extends HttpServlet {
             int id  = Integer.parseInt(idParam);
             Connection con = DBConnection.getConnection();
             try (PreparedStatement ps = con.prepareStatement(
-                    "DELETE FROM orders WHERE order_id = ?")) {
+                    "UPDATE orders SET status = 'cancelled' WHERE order_id = ? " +
+                    "AND COALESCE(status, 'placed') NOT IN ('delivered', 'cancelled')")) {
+                ps.setInt(1, id);
+                if (ps.executeUpdate() == 0) {
+                    response.sendRedirect("admin_orders.jsp?error=cancel");
+                    return;
+                }
+            }
+            try (PreparedStatement ps = con.prepareStatement(
+                    "INSERT INTO order_tracking (order_id, status, note) VALUES (?, 'cancelled', 'Order was cancelled')")) {
                 ps.setInt(1, id);
                 ps.executeUpdate();
+            } catch (Exception logEx) {
+                LOGGER.log(Level.WARNING, "Could not log to order_tracking: " + logEx.getMessage());
             }
             response.sendRedirect("admin_orders.jsp?cancelled=true");
         } catch (Exception e) {
