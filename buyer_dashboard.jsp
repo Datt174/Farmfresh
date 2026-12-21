@@ -20,7 +20,7 @@
         ps.setInt(1, buyerUser.getUserId()); rs = ps.executeQuery();
         if (rs.next()) orderCount = rs.getInt(1);
 
-        ps = con.prepareStatement("SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE buyer_id=?");
+        ps = con.prepareStatement("SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE buyer_id=? AND COALESCE(status,'') <> 'cancelled'");
         ps.setInt(1, buyerUser.getUserId()); rs = ps.executeQuery();
         if (rs.next()) totalSpent = rs.getDouble(1);
 
