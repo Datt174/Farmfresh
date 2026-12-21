@@ -25,7 +25,7 @@ public class CancelOrderServlet extends HttpServlet {
         HttpSession session = request.getSession(false);
         User user = (session != null) ? (User) session.getAttribute("user") : null;
 
-        if (user == null) {
+        if (user == null || !user.hasRole("admin")) {
             response.sendRedirect("login.jsp");
             return;
         }
